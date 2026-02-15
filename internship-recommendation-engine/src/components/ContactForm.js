@@ -16,13 +16,13 @@ export default function ContactForm({ language }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     // Simulate form submission
     await new Promise(resolve => setTimeout(resolve, 2000));
-    
+
     setIsSubmitting(false);
     setIsSubmitted(true);
-    
+
     // Reset form after 3 seconds
     setTimeout(() => {
       setIsSubmitted(false);
@@ -39,16 +39,16 @@ export default function ContactForm({ language }) {
 
   if (isSubmitted) {
     return (
-      <section id="contact" className="py-20 tablet:py-24 bg-white/5 backdrop-blur-sm">
+      <section id="contact" className="py-20 tablet:py-24 bg-slate-50 dark:bg-white/5 backdrop-blur-sm transition-colors duration-300">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 tablet:px-8 lg:px-8">
           <div className="text-center">
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-12 tablet:p-16">
-              <CheckCircle className="w-16 h-16 tablet:w-20 tablet:h-20 text-green-400 mx-auto mb-6 tablet:mb-8" />
-              <h3 className="text-2xl tablet:text-3xl font-bold text-white mb-4 tablet:mb-6">
-                Message Sent Successfully!
+            <div className="bg-white dark:bg-white/10 backdrop-blur-sm border border-slate-200 dark:border-white/20 rounded-2xl p-12 tablet:p-16 shadow-lg dark:shadow-none">
+              <CheckCircle className="w-16 h-16 tablet:w-20 tablet:h-20 text-green-500 dark:text-green-400 mx-auto mb-6 tablet:mb-8" />
+              <h3 className="text-2xl tablet:text-3xl font-bold text-slate-900 dark:text-white mb-4 tablet:mb-6 transition-colors">
+                {t('messageSent', language)}
               </h3>
-              <p className="text-gray-300 tablet:text-lg">
-                Thank you for contacting us. We&apos;ll get back to you within 24 hours.
+              <p className="text-slate-600 dark:text-gray-300 tablet:text-lg transition-colors">
+                {t('thankYouContact', language)}
               </p>
             </div>
           </div>
@@ -58,54 +58,54 @@ export default function ContactForm({ language }) {
   }
 
   return (
-    <section id="contact" className="py-20 tablet:py-24 bg-white/5 backdrop-blur-sm">
+    <section id="contact" className="py-20 tablet:py-24 bg-slate-50 dark:bg-white/5 backdrop-blur-sm transition-colors duration-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 tablet:px-8 lg:px-8">
         <div className="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-2 gap-12 tablet:gap-16 items-center">
           {/* Left Side - Content */}
           <div>
-            <div className="inline-flex items-center justify-center w-16 h-16 tablet:w-20 tablet:h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full mb-6 tablet:mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 tablet:w-20 tablet:h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full mb-6 tablet:mb-8 shadow-lg">
               <Mail className="w-8 h-8 tablet:w-10 tablet:h-10 text-white" />
             </div>
-            
-            <h2 className="text-3xl sm:text-4xl tablet:text-5xl font-bold text-white mb-6 tablet:mb-8">
+
+            <h2 className="text-3xl sm:text-4xl tablet:text-5xl font-bold text-slate-900 dark:text-white mb-6 tablet:mb-8 transition-colors">
               {t('contactTitle', language)}
             </h2>
-            
-            <p className="text-xl tablet:text-2xl text-gray-300 mb-8 tablet:mb-10">
+
+            <p className="text-xl tablet:text-2xl text-slate-600 dark:text-gray-300 mb-8 tablet:mb-10 transition-colors">
               {t('contactSubtitle', language)}
             </p>
 
             <div className="space-y-6 tablet:space-y-8">
               <div className="flex items-start space-x-4 tablet:space-x-6">
-                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-6 h-6 tablet:w-7 tablet:h-7 text-purple-400" />
+                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-6 h-6 tablet:w-7 tablet:h-7 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg tablet:text-xl font-semibold text-white mb-2">Email Support</h3>
-                  <p className="text-gray-300 tablet:text-lg">Get help via email within 24 hours</p>
-                  <p className="text-purple-200 tablet:text-lg">support@pminternship.gov.in</p>
+                  <h3 className="text-lg tablet:text-xl font-semibold text-slate-900 dark:text-white mb-2 transition-colors">{t('emailSupport', language)}</h3>
+                  <p className="text-slate-600 dark:text-gray-300 tablet:text-lg transition-colors">{t('emailSupportDesc', language)}</p>
+                  <p className="text-purple-600 dark:text-purple-200 tablet:text-lg font-medium transition-colors">support@pminternship.gov.in</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4 tablet:space-x-6">
-                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                  <MessageCircle className="w-6 h-6 tablet:w-7 tablet:h-7 text-blue-400" />
+                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                  <MessageCircle className="w-6 h-6 tablet:w-7 tablet:h-7 text-blue-600 dark:text-blue-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg tablet:text-xl font-semibold text-white mb-2">Live Chat</h3>
-                  <p className="text-gray-300 tablet:text-lg">Chat with our support team instantly</p>
-                  <p className="text-blue-200 tablet:text-lg">Available 9 AM - 6 PM IST</p>
+                  <h3 className="text-lg tablet:text-xl font-semibold text-slate-900 dark:text-white mb-2 transition-colors">{t('liveChat', language)}</h3>
+                  <p className="text-slate-600 dark:text-gray-300 tablet:text-lg transition-colors">{t('liveChatDesc', language)}</p>
+                  <p className="text-blue-600 dark:text-blue-200 tablet:text-lg font-medium transition-colors">Available 9 AM - 6 PM IST</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-4 tablet:space-x-6">
-                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                  <User className="w-6 h-6 tablet:w-7 tablet:h-7 text-green-400" />
+                <div className="w-12 h-12 tablet:w-14 tablet:h-14 rounded-full bg-green-100 dark:bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                  <User className="w-6 h-6 tablet:w-7 tablet:h-7 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg tablet:text-xl font-semibold text-white mb-2">Personal Guidance</h3>
-                  <p className="text-gray-300 tablet:text-lg">Get one-on-one career counseling</p>
-                  <p className="text-green-200 tablet:text-lg">Book a free session</p>
+                  <h3 className="text-lg tablet:text-xl font-semibold text-slate-900 dark:text-white mb-2 transition-colors">{t('personalGuidance', language)}</h3>
+                  <p className="text-slate-600 dark:text-gray-300 tablet:text-lg transition-colors">{t('personalGuidanceDesc', language)}</p>
+                  <p className="text-green-600 dark:text-green-200 tablet:text-lg font-medium transition-colors">{t('bookFreeSession', language)}</p>
                 </div>
               </div>
             </div>
@@ -113,11 +113,11 @@ export default function ContactForm({ language }) {
 
           {/* Right Side - Form */}
           <div>
-            <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-8 tablet:p-10">
+            <div className="bg-white dark:bg-white/10 backdrop-blur-sm border border-slate-200 dark:border-white/20 rounded-2xl p-8 tablet:p-10 shadow-lg dark:shadow-none transition-all duration-300">
               <form onSubmit={handleSubmit} className="space-y-6 tablet:space-y-8">
                 {/* Name Field */}
                 <div>
-                  <label className="block text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg">
+                  <label className="block text-slate-900 dark:text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg transition-colors">
                     <User className="inline w-5 h-5 tablet:w-6 tablet:h-6 mr-2" />
                     {t('name', language)}
                   </label>
@@ -127,14 +127,14 @@ export default function ContactForm({ language }) {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder={t('namePlaceholder', language)}
-                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-white/10 border border-white/20 rounded-xl text-white tablet:text-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white tablet:text-lg placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
                     required
                   />
                 </div>
 
                 {/* Email Field */}
                 <div>
-                  <label className="block text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg">
+                  <label className="block text-slate-900 dark:text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg transition-colors">
                     <Mail className="inline w-5 h-5 tablet:w-6 tablet:h-6 mr-2" />
                     {t('email', language)}
                   </label>
@@ -144,14 +144,14 @@ export default function ContactForm({ language }) {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder={t('emailPlaceholder', language)}
-                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-white/10 border border-white/20 rounded-xl text-white tablet:text-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white tablet:text-lg placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
                     required
                   />
                 </div>
 
                 {/* Message Field */}
                 <div>
-                  <label className="block text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg">
+                  <label className="block text-slate-900 dark:text-white font-semibold mb-3 tablet:mb-4 tablet:text-lg transition-colors">
                     <MessageCircle className="inline w-5 h-5 tablet:w-6 tablet:h-6 mr-2" />
                     {t('message', language)}
                   </label>
@@ -161,7 +161,7 @@ export default function ContactForm({ language }) {
                     onChange={handleChange}
                     placeholder={t('messagePlaceholder', language)}
                     rows={5}
-                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-white/10 border border-white/20 rounded-xl text-white tablet:text-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 resize-none"
+                    className="w-full px-4 tablet:px-5 py-3 tablet:py-4 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white tablet:text-lg placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 resize-none"
                     required
                   />
                 </div>

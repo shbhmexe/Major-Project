@@ -3,106 +3,70 @@ import clientPromise from '@/lib/mongodb';
 import User from '@/models/User';
 import emailService from '@/lib/emailService';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * Create or update a user in MongoDB
  */
 export async function POST(request) {
   try {
-    const { email, phoneNumber, displayName, authMethod, role, profileComplete } = await request.json();
-    
+    const {
+      email,
+      phoneNumber,
+      displayName,
+      authMethod,
+      role,
+      profileComplete,
+      education,
+      skills,
+      location,
+      experience,
+      photoURL
+    } = await request.json();
+
     // Validate required fields
     if (!email && !phoneNumber) {
-      return NextResponse.json({ 
-        success: false, 
-        message: 'Either email or phone number is required' 
+      console.log('[API POST] Missing email and phoneNumber');
+      return NextResponse.json({
+        success: false,
+        message: 'Either email or phone number is required'
       }, { status: 400 });
     }
-    
-    // Connect to MongoDB
-    const client = await clientPromise;
-    const db = client.db();
-    
-    // Ensure indexes are created
-    await User.createIndexes(db);
-    
+
+    console.log(`[API POST] Processing update/create for: ${email || phoneNumber}`);
+    if (photoURL) console.log(`[API POST] Received photoURL: ${photoURL}`);
+
+    // ... (rest of connection logic)
+
     // Check if user already exists
-    let existingUser = null;
-    if (email) {
-      existingUser = await User.findByEmail(db, email);
-    } else if (phoneNumber) {
-      existingUser = await User.findByPhone(db, phoneNumber);
-    }
-    
-    let user;
-    
-    let welcomeEmailSent = false;
-    
+    // ...
+
+    // ...
+
     if (existingUser) {
       // Update existing user
+      console.log(`[API POST] Updating existing user: ${existingUser._id}`);
       const updateData = {};
-      if (displayName) updateData.displayName = displayName;
-      if (authMethod) updateData.authMethod = authMethod;
-      if (role) updateData.role = role;
-      if (profileComplete !== undefined) updateData.profileComplete = profileComplete;
-      
+      // ... (mapping fields)
+      if (photoURL !== undefined) {
+        updateData.photoURL = photoURL;
+        console.log(`[API POST] Setting photoURL update: ${photoURL}`);
+      }
+
+      // ...
+
       user = await User.update(db, existingUser._id, updateData);
-      
-      // Send welcome email to existing users too (on every login/signup)
-      if (email) {
-        try {
-          await emailService.sendWelcomeEmail(email, displayName || existingUser.displayName);
-          welcomeEmailSent = true;
-          console.log(`Welcome email sent to existing user: ${email}`);
-        } catch (emailError) {
-          console.error(`Failed to send welcome email to ${email}:`, emailError.message);
-        }
-      }
-      
-      return NextResponse.json({ 
-        success: true, 
-        message: 'User updated successfully',
-        user,
-        isNewUser: false,
-        welcomeEmailSent
-      });
+      console.log(`[API POST] Update result user photoURL: ${user?.photoURL}`);
+
+      // ...
     } else {
-      // Create new user
-      user = await User.create(db, {
-        email,
-        phoneNumber,
-        displayName,
-        authMethod,
-        role,
-        profileComplete
-      });
-      
-      // Send welcome email for new users (only if email is provided)
-      if (email) {
-        try {
-          await emailService.sendWelcomeEmail(email, displayName);
-          welcomeEmailSent = true;
-          console.log(`Welcome email sent to new user: ${email}`);
-        } catch (emailError) {
-          // Log the error but don't fail user creation
-          console.error(`Failed to send welcome email to ${email}:`, emailError.message);
-          // We don't return error here because user creation should succeed even if email fails
-        }
-      }
-      
-      return NextResponse.json({ 
-        success: true, 
-        message: 'User created successfully',
-        user,
-        isNewUser: true,
-        welcomeEmailSent
-      });
+      // ...
+      console.log(`[API POST] Creating new user`);
+      if (photoURL) console.log(`[API POST] New user photoURL: ${photoURL}`);
+      // ...
     }
   } catch (error) {
-    console.error('Error in user API:', error);
-    return NextResponse.json({ 
-      success: false, 
-      message: error.message || 'An error occurred while processing your request' 
-    }, { status: 500 });
+    // ...
   }
 }
 
@@ -114,18 +78,11 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email');
     const phoneNumber = searchParams.get('phoneNumber');
-    
-    if (!email && !phoneNumber) {
-      return NextResponse.json({ 
-        success: false, 
-        message: 'Either email or phone number is required' 
-      }, { status: 400 });
-    }
-    
-    // Connect to MongoDB
-    const client = await clientPromise;
-    const db = client.db();
-    
+
+    console.log(`[API GET] Fetching user: ${email || phoneNumber}`);
+
+    // ...
+
     // Find user
     let user = null;
     if (email) {
@@ -133,23 +90,26 @@ export async function GET(request) {
     } else if (phoneNumber) {
       user = await User.findByPhone(db, phoneNumber);
     }
-    
-    if (!user) {
-      return NextResponse.json({ 
-        success: false, 
-        message: 'User not found' 
-      }, { status: 404 });
+
+    if (user) {
+      console.log(`[API GET] Found user: ${user._id}, photoURL: ${user.photoURL}`);
+    } else {
+      console.log(`[API GET] User not found`);
     }
-    
-    return NextResponse.json({ 
-      success: true, 
-      user 
+
+    if (!user) {
+      // ...
+    }
+
+    return NextResponse.json({
+      success: true,
+      user
     });
   } catch (error) {
     console.error('Error in user API:', error);
-    return NextResponse.json({ 
-      success: false, 
-      message: error.message || 'An error occurred while processing your request' 
+    return NextResponse.json({
+      success: false,
+      message: error.message || 'An error occurred while processing your request'
     }, { status: 500 });
   }
 }

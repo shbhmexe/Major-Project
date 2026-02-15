@@ -112,12 +112,12 @@ const sampleInternships = [
   }
 ];
 
-export default function RecommendationForm({ 
-  language, 
-  setShowRecommendations, 
+export default function RecommendationForm({
+  language,
+  setShowRecommendations,
   setRecommendations,
   showRecommendations,
-  recommendations 
+  recommendations
 }) {
   const [formData, setFormData] = useState({
     education: '',
@@ -153,41 +153,41 @@ export default function RecommendationForm({
     // Score each internship based on multiple factors
     const scoredInternships = sampleInternships.map(internship => {
       let score = 0;
-      
+
       // Education match (30% weight)
       if (internship.requirements.includes(userEducation)) {
         score += 30;
       }
-      
+
       // Sector match (25% weight)
       const sectorMatches = internship.sectors.filter(sector => userSectors.includes(sector)).length;
       score += (sectorMatches / internship.sectors.length) * 25;
-      
+
       // Skills match (25% weight)
-      const skillMatches = internship.skills.filter(skill => 
+      const skillMatches = internship.skills.filter(skill =>
         userSkills.some(userSkill => skill.includes(userSkill) || userSkill.includes(skill))
       ).length;
       score += (skillMatches / Math.max(internship.skills.length, 1)) * 25;
-      
+
       // Location preference (15% weight)
       if (userLocation && internship.location.toLowerCase().includes(userLocation)) {
         score += 15;
       } else if (internship.remote) {
         score += 10; // Remote work gets partial location score
       }
-      
+
       // Additional factors (5% weight)
       // Prefer internships with higher stipends
       const stipendAmount = parseInt(internship.stipend.replace(/[₹,\/month]/g, ''));
       if (stipendAmount >= 25000) score += 3;
       else if (stipendAmount >= 20000) score += 2;
       else if (stipendAmount >= 15000) score += 1;
-      
+
       // Prefer longer duration internships
       const duration = parseInt(internship.duration);
       if (duration >= 6) score += 2;
       else if (duration >= 4) score += 1;
-      
+
       return { ...internship, score };
     });
 
@@ -200,15 +200,31 @@ export default function RecommendationForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    
-    // Simulate AI processing time
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    const recommendedInternships = generateRecommendations(formData);
-    setRecommendations(recommendedInternships);
-    setShowRecommendations(true);
-    setIsLoading(false);
-    
+
+    try {
+      const response = await fetch('/api/ai/recommend', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setRecommendations(data.recommendations);
+        setShowRecommendations(true);
+      } else {
+        alert(data.message || 'Failed to get recommendations');
+      }
+    } catch (error) {
+      console.error('Error fetching recommendations:', error);
+      alert('An error occurred. Please try again later.');
+    } finally {
+      setIsLoading(false);
+    }
+
     // Scroll to results
     setTimeout(() => {
       const element = document.getElementById('recommendations-results');
@@ -228,37 +244,37 @@ export default function RecommendationForm({
   };
 
   return (
-    <section id="recommendation-form" className="py-20 bg-black/20 backdrop-blur-sm">
+    <section id="recommendation-form" className="py-8 lg:py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white mb-3 transition-colors">
             {t('findInternships', language)}
           </h2>
-          <p className="text-xl text-gray-300">
+          <p className="text-lg text-slate-600 dark:text-gray-300 transition-colors">
             Tell us about yourself and let our AI find the perfect matches
           </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-purple-500 to-blue-500 mx-auto mt-6"></div>
+          <div className="w-20 h-1 bg-gradient-to-r from-purple-500 to-blue-500 mx-auto mt-5"></div>
         </div>
 
         {/* Form */}
-        <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-8">
+        <div className="bg-white dark:bg-white/10 backdrop-blur-sm border border-slate-200 dark:border-white/20 rounded-2xl p-6 sm:p-8 shadow-sm dark:shadow-none transition-colors duration-300">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Education Level */}
             <div>
-              <label className="block text-white font-semibold mb-4 text-lg">
-                <GraduationCap className="inline w-5 h-5 mr-2" />
+              <label className="block text-slate-700 dark:text-white font-semibold mb-3 text-base sm:text-lg transition-colors">
+                <GraduationCap className="inline w-5 h-5 mr-2 text-purple-600 dark:text-purple-400" />
                 {t('education', language)}
               </label>
               <select
                 value={formData.education}
                 onChange={(e) => setFormData(prev => ({ ...prev, education: e.target.value }))}
-                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
                 required
               >
-                <option value="">{t('selectEducation', language)}</option>
+                <option value="" className="text-slate-500 bg-white dark:bg-slate-800">{t('selectEducation', language)}</option>
                 {educationOptions.map(option => (
-                  <option key={option.value} value={option.value} className="bg-gray-800">
+                  <option key={option.value} value={option.value} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
                     {option.label}
                   </option>
                 ))}
@@ -267,8 +283,8 @@ export default function RecommendationForm({
 
             {/* Skills */}
             <div>
-              <label className="block text-white font-semibold mb-4 text-lg">
-                <Briefcase className="inline w-5 h-5 mr-2" />
+              <label className="block text-slate-700 dark:text-white font-semibold mb-3 text-base sm:text-lg transition-colors">
+                <Briefcase className="inline w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" />
                 {t('skills', language)}
               </label>
               <input
@@ -276,31 +292,30 @@ export default function RecommendationForm({
                 value={formData.skills}
                 onChange={(e) => setFormData(prev => ({ ...prev, skills: e.target.value }))}
                 placeholder={t('skillsPlaceholder', language)}
-                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
                 required
               />
-              <p className="text-gray-400 text-sm mt-2">
+              <p className="text-slate-500 dark:text-gray-400 text-sm mt-2 transition-colors">
                 e.g., JavaScript, Python, Marketing, Communication, Data Analysis
               </p>
             </div>
 
             {/* Preferred Sectors */}
             <div>
-              <label className="block text-white font-semibold mb-4 text-lg">
-                <Search className="inline w-5 h-5 mr-2" />
+              <label className="block text-slate-700 dark:text-white font-semibold mb-3 text-base sm:text-lg transition-colors">
+                <Search className="inline w-5 h-5 mr-2 text-green-600 dark:text-green-400" />
                 {t('sectors', language)}
               </label>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {sectorOptions.map(sector => (
                   <button
                     key={sector.value}
                     type="button"
                     onClick={() => handleSectorChange(sector.value)}
-                    className={`px-4 py-3 rounded-xl border-2 font-medium transition-all duration-200 ${
-                      formData.sectors.includes(sector.value)
-                        ? 'bg-purple-600 border-purple-500 text-white'
-                        : 'bg-white/5 border-white/20 text-gray-300 hover:bg-white/10 hover:border-white/30'
-                    }`}
+                    className={`px-4 py-3 rounded-xl border-2 font-medium transition-all duration-200 ${formData.sectors.includes(sector.value)
+                      ? 'bg-purple-600 border-purple-600 text-white shadow-md'
+                      : 'bg-slate-50 dark:bg-white/5 border-slate-200 dark:border-white/20 text-slate-600 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/30'
+                      }`}
                   >
                     {sector.label}
                   </button>
@@ -310,8 +325,8 @@ export default function RecommendationForm({
 
             {/* Location */}
             <div>
-              <label className="block text-white font-semibold mb-4 text-lg">
-                <MapPin className="inline w-5 h-5 mr-2" />
+              <label className="block text-slate-700 dark:text-white font-semibold mb-3 text-base sm:text-lg transition-colors">
+                <MapPin className="inline w-5 h-5 mr-2 text-red-500 dark:text-red-400" />
                 {t('location', language)}
               </label>
               <input
@@ -319,15 +334,15 @@ export default function RecommendationForm({
                 value={formData.location}
                 onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
                 placeholder={t('locationPlaceholder', language)}
-                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors"
               />
-              <p className="text-gray-400 text-sm mt-2">
+              <p className="text-slate-500 dark:text-gray-400 text-sm mt-2 transition-colors">
                 e.g., Mumbai, Delhi, Bangalore, or leave empty for remote opportunities
               </p>
             </div>
 
             {/* Submit Button */}
-            <div className="text-center">
+            <div className="text-center pt-4">
               <button
                 type="submit"
                 disabled={isLoading}
@@ -352,11 +367,11 @@ export default function RecommendationForm({
         {/* Recommendations Results */}
         {showRecommendations && (
           <div id="recommendations-results" className="mt-16">
-            <div className="text-center mb-12">
-              <h3 className="text-3xl font-bold text-white mb-4">
+            <div className="text-center mb-10">
+              <h3 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-white mb-3 transition-colors">
                 {t('recommendations', language)}
               </h3>
-              <p className="text-gray-300">
+              <p className="text-slate-600 dark:text-gray-300 transition-colors">
                 Based on your profile, here are the top {recommendations.length} internship matches
               </p>
             </div>
@@ -365,7 +380,7 @@ export default function RecommendationForm({
               {recommendations.map((internship, index) => (
                 <div
                   key={internship.id}
-                  className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 hover:bg-white/15 transition-all duration-300"
+                  className="bg-white dark:bg-white/10 backdrop-blur-sm border border-slate-200 dark:border-white/20 rounded-2xl p-6 hover:bg-slate-50 dark:hover:bg-white/15 transition-all duration-300 shadow-sm dark:shadow-none"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex-1">
@@ -375,37 +390,46 @@ export default function RecommendationForm({
                             <span className="inline-flex items-center justify-center w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 text-white font-bold rounded-full text-sm mr-3">
                               {index + 1}
                             </span>
-                            <h4 className="text-xl font-semibold text-white">
+                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white transition-colors">
                               {internship.title}
                             </h4>
                           </div>
-                          <p className="text-purple-200 font-medium mb-2">
+                          <p className="text-purple-600 dark:text-purple-300 font-medium mb-2 transition-colors">
                             {internship.company}
                           </p>
                         </div>
-                        <div className="text-right text-sm text-gray-400">
+                        <div className="text-right text-sm text-slate-500 dark:text-gray-400 transition-colors">
                           Match: {Math.round(internship.score)}%
                         </div>
                       </div>
 
-                      <p className="text-gray-300 mb-4">
+                      <p className="text-slate-600 dark:text-gray-300 mb-2 transition-colors">
                         {internship.description}
                       </p>
 
+                      {internship.whyMatches && (
+                        <div className="bg-purple-50 dark:bg-purple-500/5 border-l-4 border-purple-500 p-3 mb-4 rounded-r-lg">
+                          <p className="text-sm text-purple-700 dark:text-purple-300 italic">
+                            <span className="font-bold not-italic">AI Insight: </span>
+                            {internship.whyMatches}
+                          </p>
+                        </div>
+                      )}
+
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                        <div className="flex items-center text-gray-300">
+                        <div className="flex items-center text-slate-600 dark:text-gray-300 transition-colors">
                           <MapPin className="w-4 h-4 mr-2" />
                           <span className="text-sm">{internship.location}</span>
                         </div>
-                        <div className="flex items-center text-gray-300">
+                        <div className="flex items-center text-slate-600 dark:text-gray-300 transition-colors">
                           <Clock className="w-4 h-4 mr-2" />
                           <span className="text-sm">{internship.duration}</span>
                         </div>
-                        <div className="flex items-center text-gray-300">
+                        <div className="flex items-center text-slate-600 dark:text-gray-300 transition-colors">
                           <IndianRupee className="w-4 h-4 mr-2" />
                           <span className="text-sm">{internship.stipend}</span>
                         </div>
-                        <div className="flex items-center text-gray-300">
+                        <div className="flex items-center text-slate-600 dark:text-gray-300 transition-colors">
                           <Briefcase className="w-4 h-4 mr-2" />
                           <span className="text-sm capitalize">{internship.sectors.join(', ')}</span>
                         </div>
@@ -415,13 +439,13 @@ export default function RecommendationForm({
                         {internship.skills.slice(0, 4).map(skill => (
                           <span
                             key={skill}
-                            className="px-3 py-1 bg-purple-500/20 text-purple-200 rounded-full text-sm"
+                            className="px-3 py-1 bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-200 rounded-full text-sm transition-colors"
                           >
                             {skill}
                           </span>
                         ))}
                         {internship.skills.length > 4 && (
-                          <span className="px-3 py-1 bg-gray-500/20 text-gray-300 rounded-full text-sm">
+                          <span className="px-3 py-1 bg-slate-100 dark:bg-gray-500/20 text-slate-600 dark:text-gray-300 rounded-full text-sm transition-colors">
                             +{internship.skills.length - 4} more
                           </span>
                         )}
@@ -429,11 +453,11 @@ export default function RecommendationForm({
                     </div>
 
                     <div className="flex flex-col sm:flex-row lg:flex-col gap-3 lg:ml-6">
-                      <button className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-blue-700 transition-all duration-200">
+                      <button className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-blue-700 transition-all duration-200 shadow-md">
                         <ExternalLink className="w-4 h-4 mr-2" />
                         {t('applyNow', language)}
                       </button>
-                      <button className="inline-flex items-center justify-center px-6 py-3 bg-white/10 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/20 transition-all duration-200">
+                      <button className="inline-flex items-center justify-center px-6 py-3 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 text-slate-700 dark:text-white font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-white/20 transition-all duration-200">
                         {t('viewDetails', language)}
                       </button>
                     </div>

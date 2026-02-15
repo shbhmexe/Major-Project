@@ -29,7 +29,7 @@ const TypewriterText = ({ text, onComplete }) => {
         setDisplayText(prev => prev + text[currentIndex]);
         setCurrentIndex(prev => prev + 1);
       }, 30); // Adjust speed here (lower = faster)
-      
+
       return () => clearTimeout(timer);
     } else if (onComplete) {
       onComplete();
@@ -58,9 +58,9 @@ const Message = ({ text, isUser, isTyping = false }) => {
 
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3 sm:mb-4 px-1`}>
-      <div 
-        className={`max-w-[85%] sm:max-w-[80%] rounded-lg px-3 sm:px-4 py-2 text-sm sm:text-base ${isUser 
-          ? 'bg-purple-600 text-white rounded-tr-none' 
+      <div
+        className={`max-w-[85%] sm:max-w-[80%] rounded-lg px-3 sm:px-4 py-2 text-sm sm:text-base ${isUser
+          ? 'bg-purple-600 text-white rounded-tr-none'
           : 'bg-gray-100 text-gray-800 rounded-tl-none'}`}
       >
         {showTypewriter ? (
@@ -73,16 +73,47 @@ const Message = ({ text, isUser, isTyping = false }) => {
   );
 };
 
-const Chatbot = () => {
+const Chatbot = ({ language = 'en' }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState('en');
+  const [selectedLanguage, setSelectedLanguage] = useState(language);
   const [showWelcomePopup, setShowWelcomePopup] = useState(true);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
-  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(false);
+  const [hasSelectedLanguage, setHasSelectedLanguage] = useState(!!language);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
+
+  // Sync with global language prop
+  useEffect(() => {
+    if (language && language !== selectedLanguage) {
+      setSelectedLanguage(language);
+      setHasSelectedLanguage(true);
+      setShowLanguageSelector(false);
+
+      // Clear messages and add new confirmation when language changes globally
+      const confirmationMessage = {
+        text: t('chatbotLanguageSelected', language),
+        isUser: false,
+        isTyping: true,
+        id: Date.now()
+      };
+      setMessages([confirmationMessage]);
+    }
+  }, [language]);
+
+  // Initial welcome message if not already set
+  useEffect(() => {
+    if (messages.length === 0 && language) {
+      const welcome = {
+        text: t('chatbotLanguageSelected', language),
+        isUser: false,
+        isTyping: true,
+        id: Date.now()
+      };
+      setMessages([welcome]);
+    }
+  }, [language, messages.length]);
 
   // Function to scroll to bottom of messages
   const scrollToBottom = () => {
@@ -93,10 +124,20 @@ const Chatbot = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Auto-hide welcome popup after 3 seconds
+  useEffect(() => {
+    if (showWelcomePopup) {
+      const timer = setTimeout(() => {
+        setShowWelcomePopup(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [showWelcomePopup]);
+
   const toggleChatbot = () => {
     if (!isOpen) {
-      // First time opening - show language selector if not selected yet
-      if (!hasSelectedLanguage) {
+      // Show language selector if no language is active
+      if (!language && !hasSelectedLanguage) {
         setShowLanguageSelector(true);
       }
       setShowWelcomePopup(false);
@@ -104,14 +145,14 @@ const Chatbot = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleLanguageSelect = (language) => {
-    setSelectedLanguage(language);
+  const handleLanguageSelect = (lang) => {
+    setSelectedLanguage(lang);
     setShowLanguageSelector(false);
     setHasSelectedLanguage(true);
-    
+
     // Add language confirmation message
     const confirmationMessage = {
-      text: t('chatbotLanguageSelected', language),
+      text: t('chatbotLanguageSelected', lang),
       isUser: false,
       isTyping: true,
       id: Date.now()
@@ -126,13 +167,13 @@ const Chatbot = () => {
   // Function to handle sending messages
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
-    
+
     // Add user message to chat
     const userMessage = { text: inputValue, isUser: true, id: Date.now() };
     setMessages(prev => [...prev, userMessage]);
     setInputValue('');
     setIsLoading(true);
-    
+
     try {
       // Call the Gemini AI API with enhanced context
       const response = await fetch('/api/chat', {
@@ -140,7 +181,7 @@ const Chatbot = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           message: inputValue,
           language: selectedLanguage,
           requestDetailedResponse: true,
@@ -157,7 +198,7 @@ const Chatbot = () => {
       }
 
       const data = await response.json();
-      
+
       if (data.success) {
         // Add AI response to chat with typewriter effect
         setMessages(prev => [...prev, { text: data.message, isUser: false, isTyping: true, id: Date.now() }]);
@@ -165,7 +206,7 @@ const Chatbot = () => {
         // Handle API error with fallback response
         console.warn('API returned success: false, using fallback response');
         let fallbackResponse = "I'm having trouble connecting to my AI brain. Please try again later.";
-        
+
         // Try to use the fallback knowledge base
         const query = inputValue.toLowerCase();
         if (query.includes('about') || query.includes('what is') || query.includes('platform')) {
@@ -181,14 +222,14 @@ const Chatbot = () => {
         } else if (query.includes('contact') || query.includes('help') || query.includes('support')) {
           fallbackResponse = chatbotData.contact;
         }
-        
+
         setMessages(prev => [...prev, { text: `${fallbackResponse} (Note: Using fallback response due to API issues)`, isUser: false, isTyping: true, id: Date.now() }]);
       }
     } catch (error) {
       console.error('Error sending message:', error);
       // Use fallback knowledge base on error
       let fallbackResponse = "I'm having trouble connecting to my AI brain. Please try again later.";
-      
+
       // Try to use the fallback knowledge base
       const query = inputValue.toLowerCase();
       if (query.includes('about') || query.includes('what is') || query.includes('platform')) {
@@ -204,9 +245,9 @@ const Chatbot = () => {
       } else if (query.includes('contact') || query.includes('help') || query.includes('support')) {
         fallbackResponse = chatbotData.contact;
       }
-      
-      setMessages(prev => [...prev, { 
-        text: `${fallbackResponse} (Note: Using fallback response due to API issues)`, 
+
+      setMessages(prev => [...prev, {
+        text: `${fallbackResponse} (Note: Using fallback response due to API issues)`,
         isUser: false,
         isTyping: true,
         id: Date.now()
@@ -228,7 +269,7 @@ const Chatbot = () => {
           onClose={handleWelcomePopupClose}
           position="top"
         />
-        
+
         {/* Avatar Toggle */}
         <button
           type="button"
@@ -264,7 +305,7 @@ const Chatbot = () => {
               </button>
             </div>
           </div>
-          
+
           {/* Messages container */}
           <div className="flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50">
             {/* Language Selector */}
@@ -276,7 +317,7 @@ const Chatbot = () => {
                 />
               </div>
             )}
-            
+
             {/* Messages */}
             {messages.map((message, index) => (
               <Message key={message.id || index} text={message.text} isUser={message.isUser} isTyping={message.isTyping} />
@@ -291,10 +332,10 @@ const Chatbot = () => {
             )}
             <div ref={messagesEndRef} />
           </div>
-          
+
           {/* Input area */}
           <div className="border-t border-gray-200 p-3 bg-white">
-            <form 
+            <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSendMessage();

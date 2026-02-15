@@ -10,7 +10,8 @@ const GooeyNav = ({
   particleR = 100,
   timeVariance = 300,
   colors = [1, 2, 3, 1, 2, 3, 1, 4],
-  initialActiveIndex = 0
+  initialActiveIndex = 0,
+  onNavItemClick // Add this callback
 }) => {
   const containerRef = useRef(null);
   const navRef = useRef(null);
@@ -85,9 +86,15 @@ const GooeyNav = ({
     Object.assign(textRef.current.style, styles);
     textRef.current.innerText = element.innerText;
   };
-  const handleClick = (e, index) => {
+  const handleClick = (e, index, item) => {
     const liEl = e.currentTarget;
     if (activeIndex === index) return;
+
+    // Call navigation callback if provided
+    if (onNavItemClick) {
+      onNavItemClick(e, item.href);
+    }
+
     setActiveIndex(index);
     updateEffectPosition(liEl);
     if (filterRef.current) {
@@ -288,18 +295,18 @@ const GooeyNav = ({
             {items.map((item, index) => (
               <li
                 key={index}
-                className={`rounded-full relative cursor-pointer transition-[background-color_color_box-shadow] duration-300 ease shadow-[0_0_0.5px_1.5px_transparent] ${
-                  activeIndex === index ? 'active' : ''
-                }`}
+                className={`rounded-full relative cursor-pointer transition-[background-color_color_box-shadow] duration-300 ease shadow-[0_0_0.5px_1.5px_transparent] ${activeIndex === index ? 'active' : ''
+                  }`}
+                onClick={e => handleClick(e, index, item)}
               >
-                <a
-                  onClick={e => handleClick(e, index)}
-                  href={item.href}
+                <div
                   onKeyDown={e => handleKeyDown(e, index)}
-                  className="outline-none py-[0.6em] px-[1em] inline-block"
+                  className="outline-none py-[0.6em] px-[1em] inline-block font-medium"
+                  role="button"
+                  tabIndex={0}
                 >
                   {item.label}
-                </a>
+                </div>
               </li>
             ))}
           </ul>

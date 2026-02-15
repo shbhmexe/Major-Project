@@ -18,25 +18,31 @@ const LanguageSelector = ({ onLanguageSelect, currentLanguage = 'en' }) => {
       <p className="text-sm text-gray-700 text-center font-medium">
         {t('chatbotSelectLanguage', currentLanguage)}
       </p>
-      
-      <div className="grid grid-cols-1 gap-2">
+
+      <div className="grid grid-cols-2 gap-3">
         {languages.map((language) => (
           <button
             key={language.code}
             onClick={() => onLanguageSelect(language.code)}
-            className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
-              currentLanguage === language.code
-                ? 'bg-purple-50 border-purple-300 text-purple-800'
-                : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'
-            }`}
+            className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all duration-200 group ${currentLanguage === language.code
+                ? 'bg-purple-50 border-purple-500 shadow-md shadow-purple-200/50'
+                : 'bg-white border-gray-100 hover:border-purple-200 hover:bg-purple-50/30'
+              }`}
           >
-            <div className="flex items-center space-x-3">
-              <span className="text-sm font-bold bg-gray-200 px-2 py-1 rounded text-gray-600">{language.abbrev}</span>
-              <span className="font-medium">{language.name}</span>
-            </div>
-            
+            <span className={`text-xl font-bold mb-1 ${currentLanguage === language.code ? 'text-purple-600' : 'text-gray-400 group-hover:text-purple-400'}`}>
+              {language.abbrev}
+            </span>
+            <span className={`font-semibold text-sm ${currentLanguage === language.code ? 'text-purple-900' : 'text-gray-700'}`}>
+              {language.name}
+            </span>
+            <span className="text-[10px] text-gray-400 uppercase tracking-tighter mt-0.5">
+              {language.code === 'en' ? 'English' : language.name}
+            </span>
+
             {currentLanguage === language.code && (
-              <div className="w-2 h-2 bg-purple-600 rounded-full"></div>
+              <div className="absolute top-2 right-2">
+                <div className="w-2 h-2 bg-purple-600 rounded-full animate-pulse"></div>
+              </div>
             )}
           </button>
         ))}

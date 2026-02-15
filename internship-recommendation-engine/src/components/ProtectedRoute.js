@@ -24,10 +24,10 @@ export default function ProtectedRoute({ children, redirectTo = '/register', req
   // Show loading while checking authentication
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" />
-          <p className="text-purple-200">Checking authentication...</p>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-colors duration-300">
+        <div className="flex flex-col items-center">
+          <div className="w-16 h-16 bg-purple-600 rounded-full animate-pulse mb-4 shadow-[0_0_20px_rgba(147,51,234,0.3)]"></div>
+          <div className="text-slate-800 dark:text-white font-medium">Verifying Access...</div>
         </div>
       </div>
     );
@@ -36,10 +36,10 @@ export default function ProtectedRoute({ children, redirectTo = '/register', req
   // If user is required to be authenticated but isn't, show nothing (redirect is happening)
   if (requiredAuth && !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" />
-          <p className="text-purple-200">Redirecting to authentication...</p>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-colors duration-300">
+        <div className="flex flex-col items-center">
+          <div className="w-16 h-16 bg-purple-600 rounded-full animate-pulse mb-4 shadow-[0_0_20px_rgba(147,51,234,0.3)]"></div>
+          <div className="text-slate-800 dark:text-white font-medium">Redirecting...</div>
         </div>
       </div>
     );
@@ -48,10 +48,10 @@ export default function ProtectedRoute({ children, redirectTo = '/register', req
   // If user is not required to be authenticated but is (auth pages), show nothing (redirect is happening)
   if (!requiredAuth && isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" />
-          <p className="text-purple-200">Redirecting to dashboard...</p>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center transition-colors duration-300">
+        <div className="flex flex-col items-center">
+          <div className="w-16 h-16 bg-purple-600 rounded-full animate-pulse mb-4 shadow-[0_0_20px_rgba(147,51,234,0.3)]"></div>
+          <div className="text-slate-800 dark:text-white font-medium">Redirecting...</div>
         </div>
       </div>
     );
